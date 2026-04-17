@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "products": {
+      "title": "Product",
+      "description": "Cadastro de produtos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "description": "Nome do produto" },
+        "description": { "type": "string", "description": "Descrição do produto" },
+        "price": { "type": "number", "description": "Preço em centavos" },
+        "imageUrl": { "type": "string", "description": "URL da imagem do produto" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price"]
+    },
+    "checkouts": {
+      "title": "Checkout",
+      "description": "Configuração de um checkout dinâmico",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string", "description": "ID do produto associado" },
+        "thankYouUrl": { "type": "string", "description": "URL da página de obrigado" },
+        "backRedirectUrl": { "type": "string", "description": "URL de redirecionamento ao voltar" },
+        "fieldsConfig": {
+          "type": "object",
+          "properties": {
+            "showName": { "type": "boolean" },
+            "showEmail": { "type": "boolean" },
+            "showPhone": { "type": "boolean" },
+            "showDocument": { "type": "boolean" }
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "author": { "type": "string" },
+              "text": { "type": "string" },
+              "rating": { "type": "number" },
+              "avatar": { "type": "string" }
+            }
+          }
+        },
+        "templateId": { "type": "string", "enum": ["default", "modern", "minimal"], "description": "ID do modelo de checkout" },
+        "primaryColor": { "type": "string", "description": "Cor principal do checkout (hex ou tailwind class)" },
+        "ctaText": { "type": "string", "description": "Texto personalizado do botão de compra" },
+        "timerEnabled": { "type": "boolean", "description": "Se o contador de escassez está ativo" },
+        "timerDuration": { "type": "number", "description": "Duração do timer em minutos" },
+        "showSecurityBadges": { "type": "boolean", "description": "Exibir selos de segurança" },
+        "fbPixelId": { "type": "string", "description": "ID do Pixel do Facebook" },
+        "gaId": { "type": "string", "description": "ID do Google Analytics (G-XXXXX)" },
+        "tiktokPixelId": { "type": "string", "description": "ID do Pixel do TikTok" },
+        "utmifyToken": { "type": "string", "description": "Token/ID do Utmify" },
+        "active": { "type": "boolean", "description": "Se o checkout está ativo" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "active"]
+    },
+    "users": {
+      "title": "User",
+      "description": "Usuários administrativos",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "transactions": {
+      "title": "Transaction",
+      "description": "Log de transações PIX geradas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "checkoutId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "pixCode": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["checkoutId", "amount", "pixCode", "status"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "products",
+      "description": "Coleção de produtos cadastrados"
+    },
+    "/checkouts/{checkoutId}": {
+      "schema": "checkouts",
+      "description": "Coleção de checkouts configurados"
+    },
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "Coleção de usuários administrativos"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "transactions",
+      "description": "Coleção de logs de transações"
+    }
+  }
+}

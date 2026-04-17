@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, role, createdAt
+    //
+    // Collection: products
+    // Fields: name, description, price, imageUrl, createdAt, updatedAt
+    //
+    // Collection: checkouts
+    // Fields: productId, templateId, active, createdAt, updatedAt
+    //
+    // Collection: transactions
+    // Fields: checkoutId, productId, productName, customerName, customerEmail, amount, pixCode, transactionId, status, createdAt
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        ((exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+         (request.auth.token.email == "mailtypebot@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.price is number && data.price > 0 &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() < 1000));
+    }
+
+    function isValidCheckout(data) {
+      return data.productId is string && 
+             data.active is bool &&
+             (!('templateId' in data) || data.templateId in ['default', 'modern', 'minimal']);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true; // Needed for public checkout page to fetch product info
+      allow create, update, delete: if isAdmin() && isValidProduct(request.resource.data);
+    }
+
+    match /checkouts/{checkoutId} {
+      allow read: if true; // Publicly readable for checkout page
+      allow create, update, delete: if isAdmin() && isValidCheckout(request.resource.data);
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAdmin();
+      allow create: if true; // Anyone can create a transaction log when generating PIX
+      allow update, delete: if isAdmin();
+    }
+  }
+}
